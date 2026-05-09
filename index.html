@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高齢者向けLINE安否確認システム 開発提案書 | Kairos</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #090c0f;
+  --black-mid: #111518;
+  --black-light: #1a1f24;
+  --black-card: #1e2530;
+  --line: #06C755;
+  --line-dark: #04a344;
+  --line-pale: rgba(6,199,85,0.1);
+  --line-border: rgba(6,199,85,0.25);
+  --gas: #4285f4;
+  --gas-pale: rgba(66,133,244,0.12);
+  --amber: #f59e0b;
+  --white: #f4f6f8;
+  --gray: #8b949e;
+  --gray-dark: #30363d;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--black);color:var(--white);overflow-x:hidden;line-height:1.7;}
+
+/* PROPOSAL BAR */
+.proposal-bar{background:var(--line);padding:9px 40px;display:flex;align-items:center;gap:12px;font-size:12px;font-weight:700;color:#003d1a;letter-spacing:0.05em;}
+.proposal-badge{background:#003d1a;color:var(--line);font-size:10px;padding:3px 10px;border-radius:20px;}
+
+/* HEADER */
+header{background:rgba(9,12,15,0.95);backdrop-filter:blur(12px);height:60px;display:flex;align-items:center;padding:0 40px;position:sticky;top:0;z-index:100;border-bottom:1px solid var(--gray-dark);}
+.header-logo{display:flex;align-items:center;gap:12px;}
+.line-badge{background:var(--line);color:#003d1a;font-weight:900;font-size:13px;padding:4px 12px;border-radius:6px;font-family:'Syne',sans-serif;letter-spacing:0.05em;}
+.header-title{color:var(--white);font-size:14px;font-weight:500;letter-spacing:0.05em;}
+.header-tag{margin-left:auto;background:rgba(6,199,85,0.12);border:1px solid var(--line-border);color:var(--line);font-size:11px;padding:4px 12px;border-radius:20px;font-weight:600;letter-spacing:0.05em;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;background:linear-gradient(160deg,#090c0f 0%,#0d1a0f 60%,#091408 100%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(6,199,85,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(6,199,85,0.04) 1px,transparent 1px);background-size:40px 40px;}
+.hero-glow{position:absolute;top:-10%;left:-10%;width:600px;height:600px;background:radial-gradient(circle,rgba(6,199,85,0.08) 0%,transparent 65%);border-radius:50%;}
+.hero-glow2{position:absolute;bottom:-10%;right:-5%;width:400px;height:400px;background:radial-gradient(circle,rgba(66,133,244,0.08) 0%,transparent 65%);border-radius:50%;}
+.hero-inner{max-width:1100px;margin:0 auto;width:100%;padding:80px 40px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative;z-index:2;}
+.hero-text{animation:fadeUp 0.8s ease forwards;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--line-pale);border:1px solid var(--line-border);color:var(--line);font-size:11px;font-weight:700;letter-spacing:0.15em;padding:5px 14px;border-radius:20px;margin-bottom:24px;font-family:'Syne',sans-serif;text-transform:uppercase;}
+.hero-eyebrow::before{content:'';width:6px;height:6px;background:var(--line);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.8);}}
+.hero-title{font-family:'Syne',sans-serif;font-size:46px;font-weight:800;color:var(--white);line-height:1.15;letter-spacing:-1px;margin-bottom:12px;}
+.hero-title .line-color{color:var(--line);}
+.hero-subtitle{font-size:16px;font-weight:500;color:rgba(255,255,255,0.7);margin-bottom:20px;line-height:1.6;}
+.hero-desc{font-size:14px;color:rgba(255,255,255,0.45);line-height:1.9;margin-bottom:36px;font-weight:300;}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.tech-tag{background:var(--black-card);border:1px solid var(--gray-dark);color:rgba(255,255,255,0.6);font-size:12px;padding:5px 14px;border-radius:20px;font-family:'DM Mono',monospace;font-weight:500;}
+.tech-tag.line{border-color:var(--line-border);color:var(--line);}
+.tech-tag.gas{border-color:rgba(66,133,244,0.3);color:var(--gas);}
+
+/* LINE PHONE MOCKUP */
+.hero-visual{animation:fadeUp 0.8s 0.2s ease both;}
+.line-phone{background:#1a1a1a;border-radius:32px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.06);max-width:260px;margin:0 auto;}
+.phone-notch{background:#111;height:28px;display:flex;align-items:center;justify-content:center;}
+.phone-notch-inner{width:70px;height:10px;background:#000;border-radius:10px;}
+.line-header{background:#00b900;padding:12px 16px;display:flex;align-items:center;gap:10px;}
+.line-icon{width:32px;height:32px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.line-header-title{color:white;font-size:14px;font-weight:700;}
+.line-header-sub{color:rgba(255,255,255,0.7);font-size:10px;}
+.line-body{background:#87ceeb;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:400px;}
+.line-date-sep{text-align:center;font-size:10px;color:rgba(0,0,0,0.5);background:rgba(255,255,255,0.4);padding:3px 10px;border-radius:10px;align-self:center;}
+.msg-row{display:flex;gap:6px;align-items:flex-end;}
+.msg-row.right{flex-direction:row-reverse;}
+.msg-avatar{width:28px;height:28px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.msg-bubble{background:white;border-radius:12px 12px 12px 2px;padding:8px 12px;max-width:160px;font-size:11px;color:#333;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,0.1);}
+.msg-row.right .msg-bubble{border-radius:12px 12px 2px 12px;background:#06C755;color:white;}
+.msg-time{font-size:9px;color:rgba(0,0,0,0.4);white-space:nowrap;}
+.btn-template{background:white;border-radius:8px;padding:8px;margin-top:4px;display:flex;flex-direction:column;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+.btn-template-title{font-size:10px;color:#333;font-weight:700;margin-bottom:2px;}
+.btn-item{background:#f0f0f0;border-radius:5px;padding:6px;text-align:center;font-size:11px;font-weight:700;color:#00b900;border:1px solid #ddd;}
+.btn-item.selected{background:#06C755;color:white;border-color:#06C755;}
+.line-footer{background:#1a1a1a;padding:10px;display:flex;gap:6px;align-items:center;}
+.line-input{flex:1;background:#2a2a2a;border-radius:20px;height:30px;border:none;}
+.line-send{width:30px;height:30px;background:#06C755;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;}
+
+/* SECTION BASE */
+section{padding:80px 40px;}
+.container{max-width:1100px;margin:0 auto;}
+.sec-tag{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.2em;color:var(--line);margin-bottom:10px;text-transform:uppercase;}
+.sec-title{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--white);margin-bottom:12px;line-height:1.2;}
+.sec-title-ja{font-size:20px;font-weight:700;color:var(--white);margin-bottom:14px;}
+.sec-desc{font-size:15px;color:var(--gray);line-height:1.9;max-width:640px;margin-bottom:48px;font-weight:300;}
+
+/* OVERVIEW */
+.overview-section{background:var(--black-mid);}
+.overview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.overview-card{background:var(--black-card);border:1px solid var(--gray-dark);border-radius:16px;padding:28px 24px;transition:all 0.3s;}
+.overview-card:hover{border-color:var(--line-border);transform:translateY(-4px);}
+.ov-icon{font-size:28px;margin-bottom:14px;}
+.ov-title{font-size:15px;font-weight:700;color:var(--white);margin-bottom:8px;}
+.ov-desc{font-size:13px;color:var(--gray);line-height:1.7;}
+
+/* FLOW */
+.flow-section{background:var(--black);}
+.flow-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+.flow-col-title{font-size:13px;font-weight:700;color:var(--line);letter-spacing:0.1em;margin-bottom:20px;display:flex;align-items:center;gap:8px;font-family:'Syne',sans-serif;}
+.flow-col-title::before{content:'';width:20px;height:2px;background:var(--line);}
+.flow-list{display:flex;flex-direction:column;gap:0;}
+.flow-item{display:flex;gap:14px;position:relative;}
+.flow-item:not(:last-child)::after{content:'';position:absolute;left:15px;top:36px;width:2px;height:calc(100% - 12px);background:var(--gray-dark);}
+.flow-dot{width:30px;height:30px;border-radius:50%;background:var(--line-pale);border:2px solid var(--line-border);color:var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;font-family:'DM Mono',monospace;margin-top:2px;z-index:1;}
+.flow-content{padding-bottom:20px;}
+.flow-title{font-size:14px;font-weight:700;color:var(--white);margin-bottom:4px;}
+.flow-desc{font-size:12px;color:var(--gray);line-height:1.7;}
+.flow-tag{display:inline-flex;align-items:center;gap:4px;background:var(--gas-pale);border:1px solid rgba(66,133,244,0.25);color:var(--gas);font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:6px;font-family:'DM Mono',monospace;}
+.flow-tag.ltag{background:var(--line-pale);border-color:var(--line-border);color:var(--line);}
+
+/* GAS SPEC */
+.spec-section{background:var(--black-mid);}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.spec-card{background:var(--black-card);border:1px solid var(--gray-dark);border-radius:14px;padding:24px;transition:border-color 0.2s;}
+.spec-card:hover{border-color:var(--line-border);}
+.spec-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--line);font-weight:500;letter-spacing:0.1em;margin-bottom:10px;}
+.spec-title{font-size:15px;font-weight:700;color:var(--white);margin-bottom:8px;}
+.spec-code{background:#0d1117;border-radius:8px;padding:14px;font-family:'DM Mono',monospace;font-size:11px;color:#e6edf3;line-height:1.7;margin-bottom:10px;border:1px solid var(--gray-dark);overflow-x:auto;}
+.spec-code .comment{color:#8b949e;}
+.spec-code .keyword{color:#ff7b72;}
+.spec-code .string{color:#a5d6ff;}
+.spec-code .func{color:#d2a8ff;}
+.spec-code .val{color:#79c0ff;}
+.spec-desc{font-size:12px;color:var(--gray);line-height:1.7;}
+
+/* SHEET MOCK */
+.sheet-section{background:var(--black);}
+.sheet-mock{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 20px 48px rgba(0,0,0,0.4);}
+.sheet-header{background:#1e8e3e;padding:10px 16px;display:flex;align-items:center;gap:10px;}
+.sheet-dots{display:flex;gap:5px;}
+.sheet-dot{width:10px;height:10px;border-radius:50%;}
+.sheet-title{color:white;font-size:13px;font-weight:700;font-family:'DM Mono',monospace;}
+.sheet-toolbar{background:#f8f9fa;padding:8px 16px;border-bottom:1px solid #e0e0e0;display:flex;gap:6px;align-items:center;}
+.sheet-tool{background:white;border:1px solid #e0e0e0;border-radius:3px;padding:3px 8px;font-size:11px;color:#444;}
+.sheet-table{width:100%;border-collapse:collapse;}
+.sheet-table th{background:#e8f5e9;color:#1e8e3e;font-size:11px;font-weight:700;padding:6px 10px;border:1px solid #c8e6c9;text-align:center;font-family:'DM Mono',monospace;}
+.sheet-table td{font-size:11px;padding:5px 10px;border:1px solid #e0e0e0;text-align:center;color:#333;}
+.sheet-table tr:nth-child(even) td{background:#f8fffe;}
+.status-ok{color:#1e8e3e;font-weight:700;}
+.status-ng{color:#d93025;font-weight:700;}
+.status-wait{color:#f29900;font-weight:700;}
+.status-alert{background:#fce8e6;color:#d93025;font-weight:700;border-radius:3px;padding:1px 6px;}
+
+/* SCOPE & ESTIMATE */
+.estimate-section{background:var(--black-mid);}
+.estimate-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.scope-card{background:var(--black-card);border:1px solid var(--gray-dark);border-radius:14px;padding:28px;}
+.scope-card-title{font-size:15px;font-weight:700;color:var(--white);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.scope-icon{width:28px;height:28px;background:var(--line-pale);border:1px solid var(--line-border);color:var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.scope-list{list-style:none;}
+.scope-list li{padding:8px 0;border-bottom:1px solid var(--gray-dark);font-size:13px;color:var(--gray);display:flex;align-items:center;gap:8px;}
+.scope-list li:last-child{border-bottom:none;}
+.scope-list li::before{content:'✓';color:var(--line);font-weight:700;font-size:12px;}
+.price-card{background:linear-gradient(135deg,#0d1a0f,#111d13);border:1px solid var(--line-border);border-radius:14px;padding:28px;}
+.price-card-title{font-size:15px;font-weight:700;color:var(--white);margin-bottom:20px;display:flex;align-items:center;gap:8px;}
+.price-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(6,199,85,0.1);font-size:13px;}
+.price-row:last-of-type{border-bottom:none;}
+.price-label{color:var(--gray);}
+.price-value{color:var(--white);font-weight:600;font-family:'DM Mono',monospace;}
+.price-total{margin-top:16px;background:rgba(6,199,85,0.08);border:1px solid var(--line-border);border-radius:8px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;}
+.price-total-label{font-size:12px;color:var(--line);}
+.price-total-value{font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--line);}
+.schedule-card{background:var(--black-card);border:1px solid var(--gray-dark);border-radius:14px;padding:28px;}
+.timeline{display:flex;flex-direction:column;gap:0;}
+.timeline-item{display:flex;gap:14px;position:relative;}
+.timeline-item:not(:last-child)::after{content:'';position:absolute;left:15px;top:36px;width:2px;height:calc(100% - 12px);background:var(--gray-dark);}
+.tl-dot{width:30px;height:30px;border-radius:50%;background:var(--line-pale);border:2px solid var(--line-border);color:var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px;z-index:1;font-family:'DM Mono',monospace;}
+.tl-content{padding-bottom:20px;}
+.tl-week{font-size:11px;color:var(--line);font-weight:700;font-family:'DM Mono',monospace;margin-bottom:2px;}
+.tl-title{font-size:14px;font-weight:700;color:var(--white);}
+.tl-desc{font-size:12px;color:var(--gray);}
+
+/* PORTFOLIO */
+.portfolio-section{background:var(--black);}
+.portfolio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.portfolio-card{background:var(--black-card);border:1px solid var(--gray-dark);border-radius:12px;overflow:hidden;transition:transform 0.2s,border-color 0.2s;}
+.portfolio-card:hover{transform:translateY(-4px);border-color:var(--line-border);}
+.portfolio-thumb{height:130px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:0.1em;color:white;font-family:'DM Mono',monospace;}
+.pt-1{background:linear-gradient(135deg,#003d1a,#04a344);}
+.pt-2{background:linear-gradient(135deg,#0a1628,#1a5fa8);}
+.pt-3{background:linear-gradient(135deg,#1a1a2e,#2d3561);}
+.portfolio-info{padding:14px;}
+.portfolio-type{font-size:11px;color:var(--line);font-weight:600;margin-bottom:4px;font-family:'DM Mono',monospace;}
+.portfolio-title{font-size:13px;font-weight:700;color:var(--white);}
+
+/* CTA */
+.cta-section{background:linear-gradient(135deg,#090c0f 0%,#0d1a0f 100%);padding:80px 40px;text-align:center;position:relative;overflow:hidden;}
+.cta-section::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(6,199,85,0.08) 0%,transparent 60%);}
+.cta-inner{position:relative;z-index:1;max-width:640px;margin:0 auto;}
+.cta-title{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--white);margin-bottom:8px;}
+.cta-title-ja{font-size:18px;font-weight:700;color:rgba(255,255,255,0.7);margin-bottom:16px;}
+.cta-desc{font-size:14px;color:var(--gray);line-height:1.9;margin-bottom:36px;font-weight:300;}
+.btn-line{display:inline-flex;align-items:center;gap:8px;background:var(--line);color:#003d1a;padding:14px 30px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;transition:all 0.25s;font-family:'Syne',sans-serif;}
+.btn-line:hover{background:var(--line-dark);transform:translateY(-2px);box-shadow:0 8px 24px rgba(6,199,85,0.3);}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gray-dark);color:var(--gray);padding:14px 30px;border-radius:8px;font-size:15px;font-weight:500;text-decoration:none;transition:all 0.25s;margin-left:12px;}
+.btn-ghost:hover{border-color:var(--line-border);color:var(--line);}
+footer{background:var(--black);padding:32px 40px;text-align:center;border-top:1px solid var(--gray-dark);}
+footer p{font-size:12px;color:rgba(255,255,255,0.2);line-height:1.8;}
+footer strong{color:rgba(255,255,255,0.4);display:block;font-size:14px;margin-bottom:5px;}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  /* BARS & HEADER */
+  .proposal-bar{padding:8px 16px;font-size:11px;flex-wrap:wrap;gap:6px;}
+  header{padding:0 16px;height:auto;min-height:56px;flex-wrap:wrap;gap:6px;padding-top:8px;padding-bottom:8px;}
+  .header-title{font-size:11px;display:none;}
+  .header-tag{font-size:10px;padding:3px 8px;}
+
+  /* HERO */
+  .hero-inner{grid-template-columns:1fr;gap:40px;padding:60px 20px;}
+  .hero-title{font-size:36px;}
+  .hero-subtitle{font-size:14px;}
+  .hero-desc{font-size:13px;}
+  .hero-visual{display:flex;justify-content:center;}
+  .line-phone{max-width:280px;}
+
+  /* SECTIONS */
+  section{padding:60px 20px;}
+
+  /* OVERVIEW */
+  .overview-grid{grid-template-columns:1fr;}
+
+  /* FLOW */
+  .flow-grid{grid-template-columns:1fr;}
+
+  /* SPEC */
+  .spec-grid{grid-template-columns:1fr;}
+  .spec-code{font-size:10px;}
+
+  /* SHEET */
+  .sheet-mock{overflow-x:auto;}
+  .sheet-toolbar{overflow-x:auto;flex-wrap:nowrap;}
+  .sheet-table th,.sheet-table td{font-size:10px;padding:4px 6px;white-space:nowrap;}
+
+  /* ESTIMATE */
+  .estimate-grid{grid-template-columns:1fr;}
+
+  /* PORTFOLIO */
+  .portfolio-grid{grid-template-columns:1fr;}
+
+  /* SEC TITLES */
+  .sec-title{font-size:26px;}
+  .sec-title-ja{font-size:17px;}
+
+  /* CTA */
+  .cta-title{font-size:26px;}
+  .cta-title-ja{font-size:15px;}
+  .btn-line,.btn-ghost{display:block;text-align:center;margin:8px 0;}
+  .btn-ghost{margin-left:0;}
+
+  /* FOOTER */
+  footer{padding:24px 20px;}
+}
+
+@media (max-width: 480px) {
+  .hero-title{font-size:30px;}
+  .overview-grid{grid-template-columns:1fr;}
+  .hero-tags{gap:6px;}
+  .tech-tag{font-size:11px;padding:4px 10px;}
+  .price-total-value{font-size:22px;}
+}
+</style>
+</head>
+<body>
+
+<!-- PROPOSAL BAR -->
+<div class="proposal-bar">
+  <span class="proposal-badge">📋 PROPOSAL</span>
+  Kairos 開発提案書 ── Kitanaka様向け ／ 高齢者向けLINE安否確認システム
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-logo">
+    <div class="line-badge">LINE × GAS</div>
+    <div class="header-title">高齢者向け安否確認システム 開発提案</div>
+  </div>
+  <div class="header-tag">GAS + LINE Messaging API</div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Safety Check System</div>
+      <h1 class="hero-title">毎朝8:00、<br><span class="line-color">LINE</span>が<br>見守る。</h1>
+      <div class="hero-subtitle">高齢者向け安否確認システム<br>GAS × LINE Messaging API</div>
+      <p class="hero-desc">管理物件の独居高齢者を対象に、毎朝LINEで自動的に安否確認を行うシステムを構築します。仕様書・GAS雛形コードをご用意いただいているため、スムーズな着手が可能です。</p>
+      <div class="hero-tags">
+        <span class="tech-tag gas">Google Apps Script</span>
+        <span class="tech-tag line">LINE Messaging API</span>
+        <span class="tech-tag gas">Google Spreadsheet</span>
+        <span class="tech-tag">GASタイマートリガー</span>
+        <span class="tech-tag">サーバーレス</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <!-- LINE スマホモック -->
+      <div class="line-phone">
+        <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+        <div class="line-header">
+          <div class="line-icon">🏠</div>
+          <div>
+            <div class="line-header-title">管理組合 安否確認</div>
+            <div class="line-header-sub">自動送信システム</div>
+          </div>
+        </div>
+        <div class="line-body">
+          <div class="line-date-sep">2026年5月9日（土）</div>
+          <!-- 自動送信メッセージ -->
+          <div class="msg-row">
+            <div class="msg-avatar">🏠</div>
+            <div>
+              <div class="msg-bubble">
+                おはようございます。<br>本日の安否確認です。<br>ご体調はいかがですか？
+                <div class="btn-template">
+                  <div class="btn-template-title">お答えください</div>
+                  <div class="btn-item selected">✅ 元気です</div>
+                  <div class="btn-item">🤒 体調が悪い</div>
+                  <div class="btn-item">📞 相談したい</div>
+                </div>
+              </div>
+              <div class="msg-time">8:00</div>
+            </div>
+          </div>
+          <!-- 返答 -->
+          <div class="msg-row right">
+            <div class="msg-bubble">✅ 元気です</div>
+          </div>
+          <!-- 記録通知 -->
+          <div class="msg-row">
+            <div class="msg-avatar">🏠</div>
+            <div>
+              <div class="msg-bubble">ご回答ありがとうございます。本日の安否確認を記録しました。</div>
+              <div class="msg-time">8:02</div>
+            </div>
+          </div>
+          <!-- 管理者アラート（演出） -->
+          <div class="line-date-sep" style="background:rgba(217,48,37,0.2);color:#d93025;">⚠️ 未応答アラート（15:00）</div>
+          <div class="msg-row">
+            <div class="msg-avatar">🚨</div>
+            <div>
+              <div class="msg-bubble" style="background:#fce8e6;color:#d93025;">【管理者通知】<br>203号室 田中様<br>本日未応答です。<br>ご確認をお願いします。</div>
+              <div class="msg-time">15:00</div>
+            </div>
+          </div>
+        </div>
+        <div class="line-footer">
+          <div class="line-input"></div>
+          <div class="line-send">↑</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section class="overview-section">
+  <div class="container">
+    <div class="sec-tag">OVERVIEW</div>
+    <div class="sec-title">System Overview</div>
+    <div class="sec-title-ja" style="margin-bottom:40px">システム概要</div>
+    <div class="overview-grid">
+      <div class="overview-card">
+        <div class="ov-icon">📨</div>
+        <div class="ov-title">毎朝8:00 自動一斉送信</div>
+        <p class="ov-desc">GASタイマートリガーにより、毎朝8:00に全利用者へLINEで安否確認メッセージを自動送信。ボタン付きテンプレートメッセージで簡単に回答できます。</p>
+      </div>
+      <div class="overview-card">
+        <div class="ov-icon">📊</div>
+        <div class="ov-title">Googleスプレッドシート自動記録</div>
+        <p class="ov-desc">ボタン応答（元気です／体調が悪い／相談したい）の内容をGoogleスプレッドシートに自動記録。日付・氏名・回答内容・時刻を一覧管理します。</p>
+      </div>
+      <div class="overview-card">
+        <div class="ov-icon">🚨</div>
+        <div class="ov-title">未応答・緊急アラート自動発報</div>
+        <p class="ov-desc">15:00時点で未応答の利用者を検出し管理者へ再通知。48時間以上未応答の場合は管理者3名へ訪問依頼アラートを同時送信します。</p>
+      </div>
+      <div class="overview-card">
+        <div class="ov-icon">📞</div>
+        <div class="ov-title">「相談したい」即時通知</div>
+        <p class="ov-desc">「相談したい」ボタン押下時に代表者へ即時通知。緊急性の高いケースに素早く対応できます。</p>
+      </div>
+      <div class="overview-card">
+        <div class="ov-icon">⚙️</div>
+        <div class="ov-title">GASタイマー完全自動実行</div>
+        <p class="ov-desc">GASのタイムベーストリガーにより、サーバー不要・完全無料で自動実行。毎朝8:00送信・15:00未応答チェックをセットするだけで稼働します。</p>
+      </div>
+      <div class="overview-card">
+        <div class="ov-icon">📋</div>
+        <div class="ov-title">非エンジニア向け管理設計</div>
+        <p class="ov-desc">スプレッドシートを見るだけで全員の状況が把握できる設計。利用者の追加・削除もシートへの記入のみで対応できるよう設計します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FLOW -->
+<section class="flow-section">
+  <div class="container">
+    <div class="sec-tag">SYSTEM FLOW</div>
+    <div class="sec-title">System Flow</div>
+    <div class="sec-title-ja" style="margin-bottom:40px">処理フロー設計</div>
+    <div class="flow-grid">
+      <!-- ユーザー側 -->
+      <div>
+        <div class="flow-col-title">👤 ユーザー側フロー</div>
+        <div class="flow-list">
+          <div class="flow-item">
+            <div class="flow-dot">01</div>
+            <div class="flow-content">
+              <div class="flow-title">毎朝8:00 LINE受信</div>
+              <p class="flow-desc">GASタイマーが起動し、スプレッドシートの利用者リストへ一斉送信。ボタン付きテンプレートメッセージ。</p>
+              <span class="flow-tag">GAS Trigger</span>
+              <span class="flow-tag ltag" style="margin-left:4px">LINE Push</span>
+            </div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-dot">02</div>
+            <div class="flow-content">
+              <div class="flow-title">ボタンで回答</div>
+              <p class="flow-desc">「元気です」「体調が悪い」「相談したい」の3択ボタン。タップするだけで完了。</p>
+              <span class="flow-tag ltag">LINE Reply</span>
+            </div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-dot">03</div>
+            <div class="flow-content">
+              <div class="flow-title">記録完了メッセージ</div>
+              <p class="flow-desc">回答後に自動で「記録しました」メッセージを返信。安心感のあるUXを設計します。</p>
+            </div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-dot">04</div>
+            <div class="flow-content">
+              <div class="flow-title">「相談したい」→ 即時通知</div>
+              <p class="flow-desc">相談ボタン押下で代表者のLINEへ即時通知。名前・時刻・内容を自動送付。</p>
+              <span class="flow-tag">即時アラート</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 管理者側 -->
+      <div>
+        <div class="flow-col-title">🔧 管理者・システム側フロー</div>
+        <div class="flow-list">
+          <div class="flow-item">
+            <div class="flow-dot">01</div>
+            <div class="flow-content">
+              <div class="flow-title">回答→スプレッドシート自動記録</div>
+              <p class="flow-desc">Webhookで回答を受信し、氏名・回答内容・時刻をGoogleスプレッドシートへ即時記録。</p>
+              <span class="flow-tag">Webhook → GAS</span>
+            </div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-dot">02</div>
+            <div class="flow-content">
+              <div class="flow-title">15:00 未応答チェック</div>
+              <p class="flow-desc">タイマートリガーがシートを走査し、当日未回答の利用者を抽出して管理者へ再通知。</p>
+              <span class="flow-tag">GAS Timer 15:00</span>
+            </div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-dot">03</div>
+            <div class="flow-content">
+              <div class="flow-title">48h未応答 → 訪問アラート</div>
+              <p class="flow-desc">48時間以上未応答を検出した場合、管理者3名へ同時に訪問依頼アラートを送信。</p>
+              <span class="flow-tag">緊急アラート</span>
+            </div>
+          </div>
+          <div class="flow-item">
+            <div class="flow-dot">04</div>
+            <div class="flow-content">
+              <div class="flow-title">スプレッドシートで一覧管理</div>
+              <p class="flow-desc">全利用者の回答状況・履歴・未応答フラグをスプレッドシートで確認。利用者追加もシートへの記入のみ。</p>
+              <span class="flow-tag gas">Spreadsheet</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAS SPEC -->
+<section class="spec-section">
+  <div class="container">
+    <div class="sec-tag">TECHNICAL SPEC</div>
+    <div class="sec-title">Technical Design</div>
+    <div class="sec-title-ja" style="margin-bottom:40px">技術仕様・実装ポイント</div>
+    <div class="spec-grid">
+      <div class="spec-card">
+        <div class="spec-num">01 / TRIGGER</div>
+        <div class="spec-title">GASタイマートリガー設計</div>
+        <div class="spec-code">
+<span class="comment">// 毎朝8:00 自動実行</span>
+<span class="keyword">function</span> <span class="func">sendDailySafetyCheck</span>() {
+  <span class="keyword">const</span> users = <span class="func">getActiveUsers</span>();
+  users.<span class="func">forEach</span>(user => {
+    <span class="func">sendLineMessage</span>(
+      user.lineId,
+      <span class="func">buildTemplate</span>(user.name)
+    );
+  });
+  <span class="func">logSentStatus</span>(users);
+}
+        </div>
+        <p class="spec-desc">GASのScriptApp.newTriggerで時刻ベーストリガーを設定。サーバー不要・完全無料で自動実行します。</p>
+      </div>
+      <div class="spec-card">
+        <div class="spec-num">02 / WEBHOOK</div>
+        <div class="spec-title">LINE Webhook受信処理</div>
+        <div class="spec-code">
+<span class="comment">// Webhookエンドポイント</span>
+<span class="keyword">function</span> <span class="func">doPost</span>(e) {
+  <span class="keyword">const</span> body = <span class="func">JSON.parse</span>(e.postData.contents);
+  <span class="keyword">const</span> event = body.events[<span class="val">0</span>];
+  <span class="keyword">const</span> reply = event.message.text;
+  <span class="func">recordResponse</span>(event.source.userId, reply);
+  <span class="keyword">if</span>(reply === <span class="string">'相談したい'</span>)
+    <span class="func">alertManager</span>(event.source.userId);
+}
+        </div>
+        <p class="spec-desc">GASのdoPost関数をWebhookエンドポイントとして利用。LINEからの返答を受信してスプレッドシートへ記録します。</p>
+      </div>
+      <div class="spec-card">
+        <div class="spec-num">03 / ALERT</div>
+        <div class="spec-title">未応答・48h検知ロジック</div>
+        <div class="spec-code">
+<span class="comment">// 15:00 未応答チェック</span>
+<span class="keyword">function</span> <span class="func">checkNoResponse</span>() {
+  <span class="keyword">const</span> today = <span class="keyword">new</span> <span class="func">Date</span>();
+  <span class="keyword">const</span> unanswered = <span class="func">getUnanswered</span>(today);
+  unanswered.<span class="func">forEach</span>(u => {
+    <span class="keyword">if</span>(<span class="func">hoursElapsed</span>(u) >= <span class="val">48</span>)
+      <span class="func">alertAllManagers</span>(u); <span class="comment">// 3名へ同時</span>
+    <span class="keyword">else</span>
+      <span class="func">sendReminder</span>(u.lineId);
+  });
+}
+        </div>
+        <p class="spec-desc">15:00のトリガーで未応答者を検出。48時間経過の場合は管理者3名へ訪問依頼アラートを同時送信します。</p>
+      </div>
+      <div class="spec-card">
+        <div class="spec-num">04 / SHEET</div>
+        <div class="spec-title">スプレッドシート設計</div>
+        <div class="spec-code">
+<span class="comment">// シート構造</span>
+<span class="comment">// [利用者マスタ]</span>
+<span class="val">氏名 | LINE_ID | 部屋番号 | 緊急連絡先</span>
+
+<span class="comment">// [回答ログ]</span>
+<span class="val">日付 | 氏名 | 回答内容 | 時刻 | 状態</span>
+
+<span class="comment">// [管理者マスタ]</span>
+<span class="val">氏名 | LINE_ID | 役割</span>
+        </div>
+        <p class="spec-desc">シートへの記入だけで利用者追加・削除が可能。非エンジニアでも運用できるシンプルな設計を徹底します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHEET MOCK -->
+<section class="sheet-section">
+  <div class="container">
+    <div class="sec-tag">SPREADSHEET MOCK</div>
+    <div class="sec-title">管理シートイメージ</div>
+    <div class="sec-title-ja" style="margin-bottom:32px">回答ログ・管理画面のモック</div>
+    <div class="sheet-mock">
+      <div class="sheet-header">
+        <div class="sheet-dots">
+          <div class="sheet-dot" style="background:#ff5f57"></div>
+          <div class="sheet-dot" style="background:#febc2e"></div>
+          <div class="sheet-dot" style="background:#28c840"></div>
+        </div>
+        <div class="sheet-title">安否確認ログ_2026 - Google スプレッドシート</div>
+      </div>
+      <div class="sheet-toolbar">
+        <div class="sheet-tool">📄 回答ログ</div>
+        <div class="sheet-tool">👥 利用者マスタ</div>
+        <div class="sheet-tool">🔔 管理者マスタ</div>
+        <div class="sheet-tool" style="margin-left:auto;background:#1e8e3e;color:white;border-color:#1e8e3e">▶ 今日の集計</div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="sheet-table">
+          <thead>
+            <tr>
+              <th>日付</th>
+              <th>部屋</th>
+              <th>氏名</th>
+              <th>LINE送信</th>
+              <th>回答内容</th>
+              <th>回答時刻</th>
+              <th>状態</th>
+              <th>備考</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2026/05/09</td>
+              <td>101号</td>
+              <td>山田 花子</td>
+              <td>✅ 送信済</td>
+              <td>元気です</td>
+              <td>8:03</td>
+              <td class="status-ok">✅ 回答済</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>2026/05/09</td>
+              <td>203号</td>
+              <td>田中 一郎</td>
+              <td>✅ 送信済</td>
+              <td>—</td>
+              <td>—</td>
+              <td class="status-alert">⚠️ 未応答</td>
+              <td>15:00再通知済</td>
+            </tr>
+            <tr>
+              <td>2026/05/09</td>
+              <td>305号</td>
+              <td>佐藤 幸子</td>
+              <td>✅ 送信済</td>
+              <td>体調が悪い</td>
+              <td>8:15</td>
+              <td class="status-wait">🟡 要確認</td>
+              <td>管理者通知済</td>
+            </tr>
+            <tr>
+              <td>2026/05/09</td>
+              <td>412号</td>
+              <td>鈴木 正男</td>
+              <td>✅ 送信済</td>
+              <td>相談したい</td>
+              <td>8:22</td>
+              <td class="status-ng">📞 要対応</td>
+              <td>即時アラート送信</td>
+            </tr>
+            <tr>
+              <td>2026/05/09</td>
+              <td>501号</td>
+              <td>伊藤 みどり</td>
+              <td>✅ 送信済</td>
+              <td>元気です</td>
+              <td>9:05</td>
+              <td class="status-ok">✅ 回答済</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ESTIMATE -->
+<section class="estimate-section">
+  <div class="container">
+    <div class="sec-tag">SCOPE & ESTIMATE</div>
+    <div class="sec-title">対応範囲・見積もり</div>
+    <div class="sec-title-ja" style="margin-bottom:40px">スコープとスケジュール</div>
+    <div class="estimate-grid">
+      <div>
+        <div class="scope-card" style="margin-bottom:20px">
+          <div class="scope-card-title"><span class="scope-icon">⚙️</span>対応スコープ</div>
+          <ul class="scope-list">
+            <li>要件定義・仕様書・GAS雛形コードの精査</li>
+            <li>毎朝LINE一斉送信（GASタイマートリガー）</li>
+            <li>ボタン応答のスプレッドシート自動記録</li>
+            <li>未応答者への15:00再通知処理</li>
+            <li>48時間未応答→管理者3名同時アラート</li>
+            <li>「相談したい」押下→代表者即時通知</li>
+            <li>LINE Messaging API連携・Webhook設定</li>
+            <li>テスト・動作確認・本番導入サポート</li>
+            <li>非エンジニア向け運用マニュアル作成</li>
+          </ul>
+        </div>
+        <div class="schedule-card">
+          <div class="scope-card-title"><span class="scope-icon">📅</span>スケジュール</div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="tl-dot">W1</div>
+              <div class="tl-content">
+                <div class="tl-week">Week 1</div>
+                <div class="tl-title">要件定義・設計・NDA締結</div>
+                <div class="tl-desc">仕様書確認・GAS雛形精査・設計合意</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-dot">W2</div>
+              <div class="tl-content">
+                <div class="tl-week">Week 2〜3</div>
+                <div class="tl-title">GAS開発・LINE連携実装</div>
+                <div class="tl-desc">コア機能実装・Webhook設定・スプレッドシート連携</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-dot">W4</div>
+              <div class="tl-content">
+                <div class="tl-week">Week 4</div>
+                <div class="tl-title">テスト・修正・マニュアル作成</div>
+                <div class="tl-desc">全機能テスト・動作確認・運用ドキュメント整備</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="tl-dot">W5</div>
+              <div class="tl-content">
+                <div class="tl-week">Week 5〜6</div>
+                <div class="tl-title">本番導入・引き渡し</div>
+                <div class="tl-desc">本番環境設定・初期導入サポート・納品</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="price-card">
+        <div class="price-card-title">💰 お見積もり</div>
+        <div class="price-row"><span class="price-label">要件定義・設計レビュー</span><span class="price-value">¥30,000</span></div>
+        <div class="price-row"><span class="price-label">GASバックエンド開発</span><span class="price-value">¥130,000</span></div>
+        <div class="price-row"><span class="price-label">LINE Messaging API連携</span><span class="price-value">¥50,000</span></div>
+        <div class="price-row"><span class="price-label">Googleスプレッドシート連携</span><span class="price-value">¥30,000</span></div>
+        <div class="price-row"><span class="price-label">テスト・動作確認</span><span class="price-value">¥30,000</span></div>
+        <div class="price-row"><span class="price-label">導入サポート・マニュアル</span><span class="price-value">¥30,000</span></div>
+        <div class="price-total">
+          <span class="price-total-label">合計（税込）</span>
+          <span class="price-total-value">¥330,000</span>
+        </div>
+        <div style="margin-top:16px;background:rgba(6,199,85,0.05);border:1px solid var(--line-border);border-radius:8px;padding:12px 14px;">
+          <div style="font-size:11px;color:var(--line);font-weight:700;margin-bottom:6px;font-family:'DM Mono',monospace;">NOTES</div>
+          <div style="font-size:12px;color:var(--gray);line-height:1.7;">・GASはサーバー不要・無料で運用可能<br>・NDA締結対応<br>・補助金申請用見積書発行可<br>・支払：ご契約時50% / 納品完了後50%<br>・ご予算に応じて柔軟にご相談可能</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section class="portfolio-section">
+  <div class="container">
+    <div class="sec-tag">PORTFOLIO</div>
+    <div class="sec-title">制作実績</div>
+    <div class="sec-title-ja" style="margin-bottom:40px">システム開発・Web制作実績</div>
+    <div class="portfolio-grid">
+      <div class="portfolio-card">
+        <div class="portfolio-thumb pt-1">LINE / GAS SYSTEM</div>
+        <div class="portfolio-info"><div class="portfolio-type">API連携・システム開発</div><div class="portfolio-title">LINE × GAS システム構築実績</div></div>
+      </div>
+      <div class="portfolio-card">
+        <div class="portfolio-thumb pt-2">KAIROS PORTFOLIO</div>
+        <div class="portfolio-info"><div class="portfolio-type">Web制作・LP</div><div class="portfolio-title">kairos-epsilon.github.io</div></div>
+      </div>
+      <div class="portfolio-card">
+        <div class="portfolio-thumb pt-3">WRITEFUL ACADEMY</div>
+        <div class="portfolio-info"><div class="portfolio-type">HP・実装</div><div class="portfolio-title">writeful.academy</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <div class="cta-title">毎朝8:00から、<br>動き出す。</div>
+    <div class="cta-title-ja">仕様書・GAS雛形があれば、すぐに着手できます</div>
+    <p class="cta-desc">要件定義から導入サポートまで一貫対応。NDA締結・補助金用見積書発行も対応しております。まずはお気軽にご連絡ください。</p>
+    <a href="#" class="btn-line">Kairosに相談する →</a>
+    <a href="https://kairos-epsilon.github.io/kairos-portfolio/" class="btn-ghost">ポートフォリオを見る</a>
+  </div>
+</section>
+
+<footer>
+  <p>
+    <strong>Kairos — Web制作・システム開発チーム</strong>
+    Webディレクター：渋谷俊久 ｜ この提案書はKitanaka様専用の開発提案書です
+  </p>
+</footer>
+
+</body>
+</html>
